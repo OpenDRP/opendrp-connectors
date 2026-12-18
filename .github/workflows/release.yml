@@ -6,6 +6,8 @@ permissions:
   contents: read
   actions: read
 concurrency: provider-${{ github.ref }}
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
 jobs:
   candidate:
     runs-on: ubuntu-latest

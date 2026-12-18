@@ -10,6 +10,8 @@ def inventory():
     seen = set(RESERVED)
     result = {}
     for path in [*available.values(), *sorted((ROOT / "catalog").glob("*/"))]:
+        if path.name == "__pycache__" and not path.is_symlink():
+            continue
         m = read(path / "connector.yaml")
         slug = m["package"]
         if path.name != slug or slug in result or not m["functions"]:

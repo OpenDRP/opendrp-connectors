@@ -1,4 +1,18 @@
+import pytest
+
+from tools import catalog as catalog_module
 from tools.catalog import inventory
+
+
+@pytest.mark.parametrize("folder", ["packages", "catalog"])
+def test_discovery_ignores_bytecode_but_requires_manifests(tmp_path, monkeypatch, folder):
+    monkeypatch.setattr(catalog_module, "ROOT", tmp_path)
+    root = tmp_path / folder
+    (root / "__pycache__").mkdir(parents=True)
+    assert inventory() == {}
+    (root / "incomplete").mkdir()
+    with pytest.raises(FileNotFoundError):
+        inventory()
 
 
 def test_inventory():
