@@ -87,6 +87,8 @@ def validate(paths):
     for path in paths:
         if path.is_symlink():
             raise ValueError("Linked package")
+        if path.name == "__pycache__" and path.is_dir():
+            continue
         m = read(path / "connector.yaml")
         ids = records(m, "sha256:" + "0" * 64).keys()
         if m["package"] in packages or seen.intersection(ids):
