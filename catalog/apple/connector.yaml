@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "package": "apple",
+  "version": "0.1.0",
+  "platform": "0.11.0",
+  "sdk": "0.11.1",
+  "protocol": 2,
+  "image": "ghcr.io/opendrp/opendrp-connectors/apple",
+  "state": "stateless",
+  "settings": [],
+  "functions": [
+    {
+      "function": "brand-appstore",
+      "capabilities": [
+        "lease",
+        "heartbeat",
+        "findings"
+      ],
+      "api": "Apple App Store",
+      "plan": "iTunes Search storefront",
+      "terms": "https://performance-partners.apple.com/search-api",
+      "reviewed": "2026-12-18",
+      "expires": "2027-06-18",
+      "commercial": "unverified",
+      "basis": "Choose a storefront explicitly. No approved polling interval. Promotional rights do not establish rights to retain metadata or icons for monitoring.",
+      "access": "optional-external",
+      "registration": false,
+      "key": false,
+      "data": [
+        "brand",
+        "country"
+      ],
+      "recipients": [
+        "Apple"
+      ],
+      "rate": "No provider requests permitted",
+      "storage": "No new data until approved",
+      "display": "No new display or reports",
+      "attribution": "Preserve provider name and all applicable notices"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+[
+  {
+    "plan": "Public web tools",
+    "commercial": "unverified",
+    "access": "optional-external",
+    "terms": "https://www.hudsonrock.com/threat-intelligence-cybercrime-tools/"
+  },
+  {
+    "plan": "Contracted API",
+    "commercial": "licensed",
+    "access": "BYOK"
+  }
+]

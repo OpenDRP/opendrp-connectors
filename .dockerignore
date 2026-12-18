@@ -1,0 +1,8 @@
+**
+!Dockerfile
+!main.py
+!connector.yaml
+!requirements.txt
+!*.whl
+!LICENSE
+!NOTICE

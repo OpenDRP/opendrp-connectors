@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "package": "netlas",
+  "version": "0.1.0",
+  "platform": "0.11.0",
+  "sdk": "0.11.1",
+  "protocol": 2,
+  "image": "ghcr.io/opendrp/opendrp-connectors/netlas",
+  "state": "stateless",
+  "settings": [
+    "NETLAS_API_TOKEN"
+  ],
+  "functions": [
+    {
+      "function": "phishing-netlas",
+      "capabilities": [
+        "lease",
+        "heartbeat",
+        "findings"
+      ],
+      "api": "Netlas API",
+      "plan": "Paid plan for internal use",
+      "terms": "https://netlas.io/legal/license_agreement/",
+      "reviewed": "2026-12-18",
+      "expires": "2027-06-18",
+      "commercial": "unverified",
+      "basis": "Community plans do not cover commercial use. Verify plan, retention and report permissions before activation.",
+      "access": "BYOK",
+      "registration": true,
+      "key": true,
+      "data": [
+        "organization asset identifiers"
+      ],
+      "recipients": [
+        "Netlas"
+      ],
+      "rate": "No provider requests permitted",
+      "storage": "No new data until approved",
+      "display": "No new display or reports",
+      "attribution": "Preserve provider name and all applicable notices"
+    },
+    {
+      "function": "dns-netlas",
+      "capabilities": [
+        "lease",
+        "heartbeat",
+        "findings"
+      ],
+      "api": "Netlas API",
+      "plan": "Paid plan for internal use",
+      "terms": "https://netlas.io/legal/license_agreement/",
+      "reviewed": "2026-12-18",
+      "expires": "2027-06-18",
+      "commercial": "unverified",
+      "basis": "Community plans do not cover commercial use. Verify plan, retention and report permissions before activation.",
+      "access": "BYOK",
+      "registration": true,
+      "key": true,
+      "data": [
+        "organization asset identifiers"
+      ],
+      "recipients": [
+        "Netlas"
+      ],
+      "rate": "No provider requests permitted",
+      "storage": "No new data until approved",
+      "display": "No new display or reports",
+      "attribution": "Preserve provider name and all applicable notices"
+    },
+    {
+      "function": "exposure-netlas",
+      "capabilities": [
+        "lease",
+        "heartbeat",
+        "findings"
+      ],
+      "api": "Netlas API",
+      "plan": "Paid plan for internal use",
+      "terms": "https://netlas.io/legal/license_agreement/",
+      "reviewed": "2026-12-18",
+      "expires": "2027-06-18",
+      "commercial": "unverified",
+      "basis": "Community plans do not cover commercial use. Verify plan, retention and report permissions before activation.",
+      "access": "BYOK",
+      "registration": true,
+      "key": true,
+      "data": [
+        "organization asset identifiers"
+      ],
+      "recipients": [
+        "Netlas"
+      ],
+      "rate": "No provider requests permitted",
+      "storage": "No new data until approved",
+      "display": "No new display or reports",
+      "attribution": "Preserve provider name and all applicable notices"
+    },
+    {
+      "function": "exposure-netlas-endpoints",
+      "capabilities": [
+        "lease",
+        "heartbeat",
+        "findings"
+      ],
+      "api": "Netlas API",
+      "plan": "Paid plan for internal use",
+      "terms": "https://netlas.io/legal/license_agreement/",
+      "reviewed": "2026-12-18",
+      "expires": "2027-06-18",
+      "commercial": "unverified",
+      "basis": "Community plans do not cover commercial use. Verify plan, retention and report permissions before activation.",
+      "access": "BYOK",
+      "registration": true,
+      "key": true,
+      "data": [
+        "organization asset identifiers"
+      ],
+      "recipients": [
+        "Netlas"
+      ],
+      "rate": "No provider requests permitted",
+      "storage": "No new data until approved",
+      "display": "No new display or reports",
+      "attribution": "Preserve provider name and all applicable notices"
+    }
+  ]
+}

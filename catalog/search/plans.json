@@ -1,0 +1,17 @@
+[
+  {
+    "plan": "Brave",
+    "commercial": "unverified",
+    "terms": "https://brave.com/search/api/"
+  },
+  {
+    "plan": "Serper",
+    "commercial": "unverified",
+    "terms": "https://serper.dev/terms"
+  },
+  {
+    "plan": "Google CSE",
+    "commercial": "unverified",
+    "terms": "https://developers.google.com/custom-search/v1/overview"
+  }
+]

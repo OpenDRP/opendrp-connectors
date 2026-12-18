@@ -1,0 +1,10 @@
+[
+  {
+    "plan": "Anonymous and free",
+    "commercial": "non-commercial"
+  },
+  {
+    "plan": "Paid commercial API",
+    "commercial": "licensed"
+  }
+]

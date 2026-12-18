@@ -1,0 +1,2 @@
+OpenDRP connectors. Distributed under AGPL-3.0. See LICENSE.
+HIBP adapter and tests adapted from OpenDRP/opendrp, revision 61d8c656f0494342a76b58b5b73d3a901c62f108. Modified for independent installation.

@@ -1,0 +1,129 @@
+name: Publish a provider package
+on:
+  push:
+    tags: ['*-v*']
+permissions:
+  contents: read
+  actions: read
+concurrency: provider-${{ github.ref }}
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      packages: write
+      actions: read
+    env:
+      SDK_KIT: /tmp/odrp-sdk-${{ github.run_id }}
+    outputs:
+      digest: ${{ steps.image.outputs.digest }}
+      name: ${{ steps.target.outputs.name }}
+      commit: ${{ steps.target.outputs.commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Verify and install pinned SDK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/sdk.sh
+      - id: target
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          name=$(python -m tools.release target)
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "run=$(python -m tools.release gate)" >> "$GITHUB_OUTPUT"
+          python -m pytest -q tests template "packages/$name"
+          python -m tools.package "$name" "$SDK_KIT" "$RUNNER_TEMP/output"
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with:
+          context: ${{ runner.temp }}/output/context
+          platforms: linux/amd64
+          tags: ghcr.io/opendrp/opendrp-connectors/${{ steps.target.outputs.name }}:candidate-${{ github.run_id }}-${{ github.run_attempt }}
+          provenance: mode=max
+          sbom: true
+          push: true
+      - name: Scan exact candidate
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: HIGH,CRITICAL
+          vuln-type: os,library
+          scanners: vuln
+          image-ref: ghcr.io/opendrp/opendrp-connectors/${{ steps.target.outputs.name }}@${{ steps.image.outputs.digest }}
+      - name: Verify runtime and bind evidence
+        env:
+          DIGEST: ${{ steps.image.outputs.digest }}
+          PACKAGE: ${{ steps.target.outputs.name }}
+          RUN: ${{ steps.target.outputs.run }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ref="ghcr.io/opendrp/opendrp-connectors/$PACKAGE@$DIGEST"
+          docker pull "$ref"
+          docker run --network none --rm -v "$SDK_KIT:/kit:ro" "$ref" python -B -m unittest discover -s /kit
+          docker run --network none --rm "$ref" python -B -c 'import main'
+          mkdir proof
+          mv "$RUNNER_TEMP/output/source.zip" proof/
+          python -m tools.proof "$DIGEST" "$RUN" proof
+          python -m tools.release verify "$PACKAGE" "$DIGEST" proof
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: proof
+          path: proof/
+          if-no-files-found: error
+  publish:
+    needs: candidate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+      packages: write
+    env:
+      SDK_KIT: /tmp/odrp-sdk-${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Verify and install pinned SDK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/sdk.sh
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: proof
+          path: proof
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish verified package and versioned catalog fragment
+        env:
+          DIGEST: ${{ needs.candidate.outputs.digest }}
+          PACKAGE: ${{ needs.candidate.outputs.name }}
+          VERIFIED: ${{ needs.candidate.outputs.commit }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$VERIFIED"
+          python -m tools.release verify "$PACKAGE" "$DIGEST" proof
+          python -m tools.publish "$PACKAGE" "$DIGEST" proof

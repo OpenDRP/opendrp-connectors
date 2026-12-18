@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "package": "search",
+  "version": "0.1.0",
+  "platform": "0.11.0",
+  "sdk": "0.11.1",
+  "protocol": 2,
+  "image": "ghcr.io/opendrp/opendrp-connectors/search",
+  "state": "stateless",
+  "settings": [
+    "SEARCH_API_KEY"
+  ],
+  "functions": [
+    {
+      "function": "brand-search",
+      "capabilities": [
+        "lease",
+        "heartbeat",
+        "findings"
+      ],
+      "api": "Brand search",
+      "plan": "Select one search provider",
+      "terms": "https://brave.com/search/api/",
+      "reviewed": "2026-12-18",
+      "expires": "2027-06-18",
+      "commercial": "unverified",
+      "basis": "No implicit fallback. Check storage, attribution and commercial rights for the selected API.",
+      "access": "BYOK",
+      "registration": true,
+      "key": true,
+      "data": [
+        "brand query"
+      ],
+      "recipients": [
+        "Selected provider"
+      ],
+      "rate": "No provider requests permitted",
+      "storage": "No new data until approved",
+      "display": "No new display or reports",
+      "attribution": "Preserve provider name and all applicable notices"
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+name: Connector CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '24 4 * * 1'
+permissions:
+  contents: read
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+jobs:
+  select:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SDK_KIT: /tmp/odrp-sdk-${{ github.run_id }}/kit
+    outputs:
+      names: ${{ steps.changed.outputs.names }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Check out the reviewed SDK source and export verifier
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: OpenDRP/opendrp
+          ref: c9832c3cbd03e02d74aa13495782335e6b66afd6
+          persist-credentials: false
+          path: .platform
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /connectors/base/
+            /scripts/build_connector_sdk.py
+            /.github/verify_oci.py
+      - name: Build the SDK once and verify sdk.lock
+        run: |
+          python .platform/scripts/build_connector_sdk.py "$SDK_KIT"
+          bash tools/sdk.sh
+          cp .platform/.github/verify_oci.py "$SDK_KIT/../verify_oci.py"
+          python -m tools.catalog > "$RUNNER_TEMP/inventory.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: verified-sdk
+          path: /tmp/odrp-sdk-${{ github.run_id }}/
+          retention-days: 7
+          if-no-files-found: error
+      - id: changed
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: echo "names=$(python -m tools.release affected "$BASE")" >> "$GITHUB_OUTPUT"
+      - name: Validate template and shared policy
+        run: |
+          python -m pytest -q tests template
+          python -m tools.package example "$SDK_KIT" "$RUNNER_TEMP/example"
+          docker build -t local/example:ci "$RUNNER_TEMP/example/context"
+          docker run --network none --rm -v "$SDK_KIT:/kit:ro" local/example:ci python -B -m unittest discover -s /kit
+  package:
+    needs: select
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        name: ${{ fromJSON(needs.select.outputs.names) }}
+    env:
+      SDK_KIT: /tmp/odrp-sdk-${{ github.run_id }}/kit
+      PACKAGE: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: verified-sdk
+          path: /tmp/odrp-sdk-${{ github.run_id }}/
+      - name: Verify and install the SDK from this run
+        run: bash tools/sdk.sh
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - name: Test selected package and inspect its isolated build
+        run: |
+          python -m pytest -q "packages/$PACKAGE"
+          python -m tools.package "$PACKAGE" "$SDK_KIT" "$RUNNER_TEMP/output"
+          bash tools/candidate.sh "$RUNNER_TEMP/output" "$SDK_KIT/../verify_oci.py" "$PACKAGE"
+          docker run --rm --network none "local/$PACKAGE:ci" python -B -c 'import main'
+      - name: Check runtime dependency policy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: HIGH,CRITICAL
+          vuln-type: os,library
+          scanners: vuln
+          image-ref: local/${{ matrix.name }}:ci
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: candidate-${{ matrix.name }}
+          path: ${{ runner.temp }}/output/evidence/
+          if-no-files-found: error
+          retention-days: 7
+  ci-required:
+    if: always()
+    needs: [select, package]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - env:
+          SELECT: ${{ needs.select.result }}
+          PACKAGE: ${{ needs.package.result }}
+        run: test "$SELECT" = success && test "$PACKAGE" = success

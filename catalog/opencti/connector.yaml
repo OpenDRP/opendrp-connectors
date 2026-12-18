@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "package": "opencti",
+  "version": "0.1.0",
+  "platform": "0.11.0",
+  "sdk": "0.11.1",
+  "protocol": 2,
+  "image": "ghcr.io/opendrp/opendrp-connectors/opencti",
+  "state": "stateless",
+  "settings": [
+    "OPENCTI_TOKEN"
+  ],
+  "functions": [
+    {
+      "function": "intel-opencti",
+      "capabilities": [
+        "lease",
+        "heartbeat",
+        "findings"
+      ],
+      "api": "OpenCTI",
+      "plan": "Organization instance",
+      "terms": "https://github.com/OpenCTI-Platform/opencti/blob/master/LICENSE",
+      "reviewed": "2026-12-18",
+      "expires": "2027-06-18",
+      "commercial": "unverified",
+      "basis": "Platform licensing does not grant rights to feeds loaded in that instance. Verify the instance and data markings.",
+      "access": "BYOK",
+      "registration": true,
+      "key": true,
+      "data": [
+        "organization indicator"
+      ],
+      "recipients": [
+        "Approved OpenCTI instance"
+      ],
+      "rate": "No provider requests permitted",
+      "storage": "No new data until approved",
+      "display": "No new display or reports",
+      "attribution": "Preserve provider name and all applicable notices"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "package": "ctlogs",
+  "version": "0.1.0",
+  "platform": "0.11.0",
+  "sdk": "0.11.1",
+  "protocol": 2,
+  "image": "ghcr.io/opendrp/opendrp-connectors/ctlogs",
+  "state": "stateless",
+  "settings": [
+    "DNS_SECURITY_CTLOGS_API_TOKEN"
+  ],
+  "functions": [
+    {
+      "function": "dns-ctlogs",
+      "capabilities": [
+        "lease",
+        "heartbeat",
+        "findings"
+      ],
+      "api": "ctlogs.dev",
+      "plan": "Commercial API plan",
+      "terms": "https://ctlogs.dev/terms",
+      "reviewed": "2026-12-18",
+      "expires": "2027-06-18",
+      "commercial": "unverified",
+      "basis": "Free keys and anonymous access are non-commercial. Review commercial retention and reporting rights.",
+      "access": "BYOK",
+      "registration": true,
+      "key": true,
+      "data": [
+        "domain"
+      ],
+      "recipients": [
+        "ctlogs.dev"
+      ],
+      "rate": "No provider requests permitted",
+      "storage": "No new data until approved",
+      "display": "No new display or reports",
+      "attribution": "Preserve provider name and all applicable notices"
+    }
+  ]
+}

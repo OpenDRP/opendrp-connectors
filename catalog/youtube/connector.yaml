@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "package": "youtube",
+  "version": "0.1.0",
+  "platform": "0.11.0",
+  "sdk": "0.11.1",
+  "protocol": 2,
+  "image": "ghcr.io/opendrp/opendrp-connectors/youtube",
+  "state": "stateless",
+  "settings": [
+    "YOUTUBE_API_KEY"
+  ],
+  "functions": [
+    {
+      "function": "brand-youtube",
+      "capabilities": [
+        "lease",
+        "heartbeat",
+        "findings"
+      ],
+      "api": "YouTube Data API v3",
+      "plan": "API project",
+      "terms": "https://developers.google.com/youtube/terms/developer-policies",
+      "reviewed": "2026-12-18",
+      "expires": "2027-06-18",
+      "commercial": "unverified",
+      "basis": "Storage, refresh and attribution policy has not been confirmed for these reports.",
+      "access": "BYOK",
+      "registration": true,
+      "key": true,
+      "data": [
+        "brand query"
+      ],
+      "recipients": [
+        "YouTube"
+      ],
+      "rate": "No provider requests permitted",
+      "storage": "No new data until approved",
+      "display": "No new display or reports",
+      "attribution": "Preserve provider name and all applicable notices"
+    }
+  ]
+}

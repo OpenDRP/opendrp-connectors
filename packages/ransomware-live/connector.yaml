@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "package": "ransomware-live",
+  "version": "0.1.0",
+  "platform": "0.11.0",
+  "sdk": "0.11.1",
+  "protocol": 2,
+  "image": "ghcr.io/opendrp/opendrp-connectors/ransomware-live",
+  "state": "stateless",
+  "settings": [],
+  "functions": [
+    {
+      "function": "threat-feed-ransomware-live",
+      "capabilities": [
+        "lease",
+        "heartbeat",
+        "findings"
+      ],
+      "api": "Ransomware.live",
+      "plan": "Licensed local export only",
+      "terms": "https://www.ransomware.live/",
+      "reviewed": "2026-12-18",
+      "expires": "2027-06-18",
+      "commercial": "licensed",
+      "basis": "Require express rights for a licensed export, automated internal use and reporting. No republication.",
+      "access": "optional-external",
+      "registration": false,
+      "key": false,
+      "data": [
+        "local inventory and authorized feed export"
+      ],
+      "recipients": [
+        "Local worker only"
+      ],
+      "rate": "One local snapshot per job, bounded by the approved daily quota",
+      "storage": "Private snapshot and internal matches only, subject to written rights",
+      "display": "Authorized staff only under written permission",
+      "attribution": "Preserve provider name and all applicable notices"
+    }
+  ]
+}
