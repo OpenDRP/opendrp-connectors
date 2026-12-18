@@ -65,7 +65,7 @@ def test_context_and_archive(tmp_path):
         "requirements.txt",
     }
     with zipfile.ZipFile(out / "source.zip") as archive:
-        assert set(archive.namelist()) == expected | {"README.md", "CHANGELOG.md"}
+        assert archive.namelist() == [*sorted(expected), "README.md", "CHANGELOG.md"]
     assert {p.name for p in (out / "context").iterdir()} == expected | {
         next(kit.glob("*.whl")).name
     }

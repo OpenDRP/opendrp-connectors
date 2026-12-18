@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: OpenDRP/opendrp
-          ref: c9832c3cbd03e02d74aa13495782335e6b66afd6
+          ref: 4416e434d3d00cb3e2703a0ef7c0153548982576
           persist-credentials: false
           path: .platform
           sparse-checkout-cone-mode: false

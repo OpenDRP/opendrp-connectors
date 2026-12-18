@@ -146,7 +146,7 @@ def prepare(source, kit, output):
     if any(f.is_symlink() for f in docs):
         raise ValueError("Linked documentation")
     with zipfile.ZipFile(output / "source.zip", "w", zipfile.ZIP_DEFLATED) as archive:
-        for file in [*sorted(context.iterdir()), *docs]:
+        for file in [*sorted(context.iterdir(), key=lambda item: item.name), *docs]:
             if file.name != wheel:
                 info = zipfile.ZipInfo(file.name)
                 info.create_system = 3
