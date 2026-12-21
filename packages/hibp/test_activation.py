@@ -24,7 +24,7 @@ def approved(tmp_path, monkeypatch):
     digest = contract.fingerprint(record)
     monkeypatch.setenv("HIBP_API_KEY", "synthetic")
     return tmp_path / "approval.json", {
-        "platform": "0.11.0",
+        "platform": "0.12.0",
         "image_digest": image,
         "approved_digest": digest,
         "entitlement": digest,

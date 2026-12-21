@@ -1,2 +1,24 @@
-OpenDRP connectors. Distributed under AGPL-3.0. See LICENSE.
+OpenDRP connectors
+Copyright (c) 2026 Askar Dyussekeyev
+
+The original OpenDRP code and documentation in this revision are provided
+under the Elastic License 2.0 (Elastic-2.0). See the accompanying LICENSE.
+Keep this notice and the license with copies. Mark modified copies prominently.
+
 HIBP adapter and tests adapted from OpenDRP/opendrp, revision 61d8c656f0494342a76b58b5b73d3a901c62f108. Modified for independent installation.
+The feed adapters, offline transformations and related tests also include
+adaptations of OpenDRP code from that revision. These changes separate the
+providers, limit feed processing to local snapshots and use offline test data.
+
+The HIBP tests use integration identifiers, an example hash and adapted
+breach examples from Have I Been Pwned (https://haveibeenpwned.com/).
+Source: https://haveibeenpwned.com/API/v3
+License for the referenced breach and paste API material: CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+The examples have been reduced or changed for offline tests. They do not
+describe the exposure of real test users. Credit Have I Been Pwned visibly
+with a link wherever its results are displayed.
+
+Provider services, data, trademarks, the separately supplied SDK, Python
+packages and system software retain their respective terms. Earlier AGPL
+releases retain their original terms. This notice grants no provider access.

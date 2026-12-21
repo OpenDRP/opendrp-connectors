@@ -39,7 +39,7 @@ async def test_separate_snapshot(name, tmp_path, monkeypatch):
         "image_digest": "sha256:" + "1" * 64,
     }
     fp = fingerprint(record)
-    args = {"platform": "0.11.0", "approved_digest": fp, "today": date(2026, 12, 18)}
+    args = {"platform": "0.12.0", "approved_digest": fp, "today": date(2026, 12, 18)}
     with pytest.raises(PreflightError):
         preflight(record, permissions=Permissions(consent=fp), **args)
     preflight(record, permissions=Permissions(consent=fp, entitlement=fp), **args)
@@ -60,7 +60,7 @@ async def test_separate_snapshot(name, tmp_path, monkeypatch):
         ),
     )
     approval = {
-        "platform": "0.11.0",
+        "platform": "0.12.0",
         "approved_digest": fp,
         "consent": fp,
         "entitlement": fp,

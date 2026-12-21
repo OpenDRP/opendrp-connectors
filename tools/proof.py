@@ -6,6 +6,7 @@ import sys
 import zipfile
 from pathlib import Path
 
+from .package import read
 from .release import run
 
 
@@ -32,7 +33,7 @@ def checksum(path):
 
 
 if __name__ == "__main__":
-    digest, ci, out = sys.argv[1:]
+    digest, ci, out, checked = sys.argv[1:]
     path = Path(out)
     proof = {
         "commit": run("git", "rev-parse", "HEAD"),
@@ -44,4 +45,9 @@ if __name__ == "__main__":
         "provenance": digest,
         "archive": checksum(path / "source.zip"),
     }
+    receipt = read(Path(checked))
+    if (receipt["digest"], receipt["commit"], receipt["archive"]) != (
+        digest, proof["commit"], proof["archive"]
+    ):
+        raise ValueError("Proof does not identify the checked candidate")
     (path / "checks.json").write_text(json.dumps(proof), encoding="utf8")

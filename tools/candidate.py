@@ -51,7 +51,13 @@ def export(out, stream, image):
 def main(out, package):
     if not re.fullmatch("[a-z0-9-]+", package):
         raise ValueError("Unexpected package name")
+    verified = json.loads((out / "evidence/verified.json").read_bytes())
     digest = checksum(out / "source.zip")
+    if (verified["archive"] != digest or verified["package"] != package
+            or verified["digest"] != json.loads((out / "meta.json").read_bytes())["containerimage.digest"]):
+        raise ValueError("Build evidence changed")
+    runtime = out / "layout/blobs/sha256" / verified["runtime"][7:]
+    (out / "evidence/runtime.json").write_bytes(runtime.read_bytes())
     (out / "evidence/source.sha256").write_text(digest + "  source.zip\n")
     archive = out / "runtime.tar"
     with archive.open("wb") as f:

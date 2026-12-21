@@ -34,9 +34,9 @@ def test_select():
 
 def test_tag():
     packages = validate([ROOT / "packages/hibp"])
-    assert r.release_target("hibp-v0.1.1", packages) == "hibp"
+    assert r.release_target("hibp-v0.2.0", packages) == "hibp"
     with pytest.raises(ValueError):
-        r.release_target("hibp-v0.1.0", packages)
+        r.release_target("hibp-v0.1.1", packages)
 
 
 @pytest.mark.parametrize(

@@ -1,6 +1,12 @@
 # OpenDRP connectors
 
-Independent packages for a single OpenDRP installation. Each package owner maintains the adapter, tests, upstream terms, locked requirements and change history. Code is licensed under AGPL-3.0. Keep the license, copyright notices, source revision and upstream attribution when moving code. Provider data is subject to separate terms.
+Independent packages for a single OpenDRP installation. Each package owner maintains the adapter, tests, upstream terms, locked requirements and change history.
+
+**Source-available under the [Elastic License 2.0](LICENSE).** Askar Dyussekeyev licenses the original OpenDRP work in this revision. See [license scope and earlier releases](LICENSING.md) and [attribution](NOTICE). Earlier AGPL copies keep their terms. Provider access, data use and redistribution require separate authorization.
+
+The planned 0.2.0 packages are HIBP, URLhaus, OpenPhish and Ransomware.live. The new platform line does not support 0.1.x packages. The connector packages are still in preparation. The SDK lock matches the [official SDK 0.12.0 release](https://github.com/OpenDRP/opendrp/releases/tag/sdk-v0.12.0). CI rebuilds that kit from the same pinned platform commit.
+
+See [Contributing](CONTRIBUTING.md) for feedback and local development.
 
 ## Inventory and availability
 
@@ -10,7 +16,9 @@ HIBP and the separate URLhaus, OpenPhish and Ransomware.live packages require a 
 
 ## Build and check
 
-Use Python 3.12. Obtain the SDK kit from the platform maintainer and verify its SHA256SUMS against the trusted release. Set SDK_KIT to its absolute path. Install requirements.txt with pip --require-hashes, then install the matching wheel with --no-index --no-deps. Install requirements-test.txt with --require-hashes for development. Run python -m pytest tests template and python -m unittest discover -s "$SDK_KIT". Use python -m tools.package example "$SDK_KIT" build/example and docker build build/example/context. Use a fresh output directory for each build.
+Use Python 3.12 in a fresh virtual environment. Export SDK_KIT as the absolute path to an existing, verified kit outside the checkout. Run `bash tools/sdk.sh` from the repository root. An existing directory is verified in place. A missing directory triggers a download from the exact sdk-v0.12.0 release. The check requires LICENSE, requirements.txt, test_contract.py, opendrp_connector_sdk-0.12.0-py3-none-any.whl and SHA256SUMS. It compares all four payloads with sdk.lock before installation, checks dependencies and runs the portable SDK tests.
+
+Run `python -m tools.catalog` and `python -m pytest -q tests template packages`. Use python -m tools.package example "$SDK_KIT" build/example and docker build build/example/context. Use a fresh output directory for each build.
 
 ## Package format
 

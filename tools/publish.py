@@ -5,8 +5,11 @@ import sys
 import tempfile
 from pathlib import Path
 
+from .materials import digest as checksum_bytes
 from .proof import checksum
-from .release import ROOT, api, exact_ci, read, run
+from .package import prepare
+from .release import ROOT, catalog_entry, read, run
+from .transfer import authorize, read_back
 
 
 def publish(name, digest, out):
@@ -28,13 +31,20 @@ def publish(name, digest, out):
     tag = os.environ["GITHUB_REF_NAME"]
     manifest = read(ROOT / "packages" / name / "connector.yaml")
     ref = manifest["image"] + "@" + digest
-    if read(folder / "catalog.json")["image"] != ref:
-        raise ValueError("Catalog and image differ")
-    if (
-        api(f"commits/{tag}")["sha"] != proof["commit"]
-        or exact_ci(proof["commit"]) != proof["run"]
-    ):
+    commit = run("git", "rev-parse", "HEAD")
+    kit = Path(os.environ["SDK_KIT"])
+    if authorize(name, commit) != proof["run"]:
         raise ValueError("Tag or CI changed")
+    if read(folder / "catalog.json") != catalog_entry(manifest, commit, digest, proof):
+        raise ValueError("Catalog and proof differ")
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "package"
+        prepare(ROOT / "packages" / name, kit, out)
+        checked = read_back(manifest["image"], digest, commit, name, kit, out)
+    if (proof["archive"] != checked["archive"]
+            or "sha256:" + checksum_bytes(folder / "index.json") != digest
+            or "sha256:" + checksum_bytes(folder / "attestations.json") != checked["attestations"]):
+        raise ValueError("Unverified release assets")
     # The catalog refers to the locked digest. No floating registry alias.
     releases = run(
         "gh",
@@ -77,7 +87,10 @@ def publish(name, digest, out):
         "--title",
         tag,
         "--notes",
-        f"{ref}\nSource {proof['commit']}",
+        f"{ref}\nSource {proof['commit']}\n"
+        "Original OpenDRP code uses Elastic License 2.0. Earlier AGPL rights remain. "
+        "See LICENSE and NOTICE in source.zip. Offline notices, dependency sources "
+        "and verification instructions are in /usr/share/doc/opendrp/ in this image.",
         *[str(folder / f) for f in sorted(files)],
     )
 
