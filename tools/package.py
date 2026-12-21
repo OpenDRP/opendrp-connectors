@@ -1,7 +1,6 @@
 """Validate source manifests and construct a closed Docker context."""
 
 import argparse
-import hashlib
 import json
 import re
 import shutil
@@ -10,7 +9,10 @@ from pathlib import Path
 
 from opendrp_connector.contract import validate_record
 
+from .sdk import SDK, verify_kit
+
 ROOT = Path(__file__).resolve().parents[1]
+PLATFORM = "0.12.0"
 REGISTRY = "ghcr.io/opendrp/opendrp-connectors/"
 FIELDS = {"package", "platform", "sdk", "schema", "protocol", "version"}
 RESERVED = {"phishing-dnstwist", "dns-resolver", "dns-tlsprobe", "dns-rdap"}
@@ -31,6 +33,16 @@ def read(path):
     return json.loads(path.read_text("utf8"), object_pairs_hook=unique)
 
 
+def check_contract(manifest):
+    if (manifest["platform"], manifest["sdk"]) != (PLATFORM, SDK):
+        raise ValueError("Unsupported platform or SDK")
+    if any(
+        type(manifest[key]) is not int or manifest[key] != version
+        for key, version in (("schema", 1), ("protocol", 2))
+    ):
+        raise ValueError("Unsupported schema or protocol")
+
+
 def records(manifest, digest):
     if type(manifest) is not dict or manifest.keys() != FIELDS | {
         "functions",
@@ -47,8 +59,9 @@ def records(manifest, digest):
         or m["image"] != REGISTRY + name
     ):
         raise ValueError("Invalid package or registry")
-    if m["state"] != "stateless" or m["platform"] != "0.11.0":
-        raise ValueError("Unsupported state or platform")
+    if m["state"] != "stateless":
+        raise ValueError("Unsupported state")
+    check_contract(m)
     expected = {
         "hibp": ["HIBP_API_KEY"],
         "shodan": ["SHODAN_API_KEY"],
@@ -102,36 +115,18 @@ def validate(paths):
     return packages
 
 
-def verify_kit(kit, sdk):
-    wheel = f"opendrp_connector_sdk-{sdk}-py3-none-any.whl"
-    files = sorted((wheel, "requirements.txt", "test_contract.py"))
-    if sorted(p.name for p in kit.iterdir()) != sorted([*files, "SHA256SUMS"]):
-        raise ValueError("Unexpected SDK files")
-    expected = "".join(
-        f"{hashlib.sha256((kit / name).read_bytes()).hexdigest()}  {name}\n"
-        for name in files
-    )
-    if any(path.is_symlink() for path in kit.iterdir()):
-        raise ValueError("Linked SDK file")
-    if (ROOT / "sdk.lock").read_text("ascii") != expected:
-        raise ValueError("Unexpected SDK release")
-    if (kit / "SHA256SUMS").read_text("ascii") != expected:
-        raise ValueError("SDK checksum mismatch")
-    return wheel
-
-
 def prepare(source, kit, output):
     validate([source])
     m = read(source / "connector.yaml")
     wheel = verify_kit(kit, m["sdk"])
-    if (source / "requirements.txt").read_text("utf8") != (
-        kit / "requirements.txt"
-    ).read_text("utf8"):
+    if (source / "requirements.txt").read_bytes() != (kit / "requirements.txt").read_bytes():
         raise ValueError("SDK lock drift")
     if (source / "Dockerfile").read_bytes() != (
         ROOT / "template/Dockerfile"
     ).read_bytes():
         raise ValueError("Unapproved Dockerfile")
+    if kit.resolve() in output.resolve().parents:
+        raise ValueError("Output must be outside the SDK kit")
     output.mkdir(parents=True, exist_ok=False)
     context = output / "context"
     context.mkdir()
@@ -141,7 +136,7 @@ def prepare(source, kit, output):
         ROOT / "NOTICE",
         kit / wheel,
     ]:
-        if file.is_symlink() or not file.is_file():
+        if file.is_symlink() or not file.is_file() or not file.stat().st_size:
             raise ValueError("Expected regular package files")
         shutil.copyfile(file, context / file.name)
     docs = [source / "README.md", source / "CHANGELOG.md"]

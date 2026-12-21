@@ -11,7 +11,7 @@ env:
 jobs:
   candidate:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 50
     permissions:
       contents: read
       packages: write
@@ -45,20 +45,25 @@ jobs:
           python -m pytest -q tests template "packages/$name"
           python -m tools.package "$name" "$SDK_KIT" "$RUNNER_TEMP/output"
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - name: Verify local candidate and source layers
+        env:
+          PACKAGE: ${{ steps.target.outputs.name }}
+        run: |
+          bash tools/candidate.sh "$RUNNER_TEMP/output" "$PACKAGE"
+          docker run --network none --rm "local/$PACKAGE:ci" python -B -c 'import main'
+      - run: bash tools/install_regctl.sh
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - id: image
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
-        with:
-          context: ${{ runner.temp }}/output/context
-          platforms: linux/amd64
-          tags: ghcr.io/opendrp/opendrp-connectors/${{ steps.target.outputs.name }}:candidate-${{ github.run_id }}-${{ github.run_attempt }}
-          provenance: mode=max
-          sbom: true
-          push: true
+        name: Transfer the verified OCI graph and check the registry copy
+        env:
+          PACKAGE: ${{ steps.target.outputs.name }}
+          RUN: ${{ steps.target.outputs.run }}
+          GH_TOKEN: ${{ github.token }}
+        run: python -m tools.transfer "$RUNNER_TEMP/output" "$PACKAGE" "$RUN"
       - name: Scan exact candidate
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
         with:
@@ -81,7 +86,7 @@ jobs:
           docker run --network none --rm "$ref" python -B -c 'import main'
           mkdir proof
           mv "$RUNNER_TEMP/output/source.zip" proof/
-          python -m tools.proof "$DIGEST" "$RUN" proof
+          python -m tools.proof "$DIGEST" "$RUN" proof "$RUNNER_TEMP/output/evidence/verified.json"
           python -m tools.release verify "$PACKAGE" "$DIGEST" proof
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
@@ -95,7 +100,7 @@ jobs:
     permissions:
       contents: write
       actions: read
-      packages: write
+      packages: read
     env:
       SDK_KIT: /tmp/odrp-sdk-${{ github.run_id }}
     steps:
@@ -114,6 +119,7 @@ jobs:
         with:
           name: proof
           path: proof
+      - run: bash tools/install_regctl.sh
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
         with:
           registry: ghcr.io

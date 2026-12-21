@@ -27,23 +27,31 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.12"
-      - name: Check out the reviewed SDK source and export verifier
+      - name: Check out the reviewed SDK and platform verification dependencies
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: OpenDRP/opendrp
-          ref: 4416e434d3d00cb3e2703a0ef7c0153548982576
+          ref: 05be0b131cbb24d812482151fe2a91be59ec86a2
           persist-credentials: false
           path: .platform
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /LICENSE
             /connectors/base/
             /scripts/build_connector_sdk.py
+            /scripts/check_elv2.py
             /.github/verify_oci.py
+            /scripts/check_image_licenses.py
+            /.github/source_archive.py
+            /scripts/pack_image_sources.py
+            /backend/distribution/bundle.py
       - name: Build the SDK once and verify sdk.lock
         run: |
           python .platform/scripts/build_connector_sdk.py "$SDK_KIT"
           bash tools/sdk.sh
-          cp .platform/.github/verify_oci.py "$SDK_KIT/../verify_oci.py"
+          python .platform/scripts/build_connector_sdk.py --verify "$SDK_KIT"
+          python .platform/.github/verify_oci.py --help > /dev/null
+          python -c 'from tools.materials import inputs; inputs()'
           python -m tools.catalog > "$RUNNER_TEMP/inventory.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
@@ -64,7 +72,7 @@ jobs:
   package:
     needs: select
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -92,7 +100,7 @@ jobs:
         run: |
           python -m pytest -q "packages/$PACKAGE"
           python -m tools.package "$PACKAGE" "$SDK_KIT" "$RUNNER_TEMP/output"
-          bash tools/candidate.sh "$RUNNER_TEMP/output" "$SDK_KIT/../verify_oci.py" "$PACKAGE"
+          bash tools/candidate.sh "$RUNNER_TEMP/output" "$PACKAGE"
           docker run --rm --network none "local/$PACKAGE:ci" python -B -c 'import main'
       - name: Check runtime dependency policy
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25

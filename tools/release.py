@@ -7,6 +7,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from datetime import date
 from pathlib import Path
 
 from .package import ROOT, read, records, validate
@@ -58,9 +59,14 @@ def release_target(tag, packages):
         if tag == name + "-v" + read(path / "connector.yaml")["version"]:
             if any(
                 f["commercial"] not in {"free-commercial", "licensed"}
+                or not date.fromisoformat(f["reviewed"]) <= date.today() < date.fromisoformat(f["expires"])
                 for f in read(path / "connector.yaml")["functions"]
             ):
                 raise ValueError("Release blocked by provider policy")
+            if name not in {"hibp", "urlhaus", "openphish", "ransomware-live"}:
+                raise ValueError("Release blocked for review-only package")
+            if read(path / "connector.yaml")["version"] != "0.2.0":
+                raise ValueError("Unreviewed provider release version")
             return name
     raise ValueError("Tag and manifest disagree")
 
@@ -167,8 +173,12 @@ def inspect_evidence(ref, output):
     ]
     att = raw(descriptor["digest"])
     attestations(index, att)
-    (output / "index.json").write_bytes(index_raw)
-    (output / "attestations.json").write_bytes(att)
+    for name, data in (("index.json", index_raw), ("attestations.json", att)):
+        path = output / name
+        if path.exists() and path.read_bytes() != data:
+            raise ValueError("Published evidence changed")
+        if not path.exists():
+            path.write_bytes(data)
 
 
 def main(command, *args):

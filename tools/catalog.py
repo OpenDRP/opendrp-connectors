@@ -2,7 +2,7 @@
 
 from opendrp_connector.contract import validate_record
 
-from .package import RESERVED, ROOT, read, validate
+from .package import RESERVED, ROOT, check_contract, read, validate
 
 
 def inventory():
@@ -13,6 +13,7 @@ def inventory():
         if path.name == "__pycache__" and not path.is_symlink():
             continue
         m = read(path / "connector.yaml")
+        check_contract(m)
         slug = m["package"]
         if path.name != slug or slug in result or not m["functions"]:
             raise ValueError("Duplicate or invalid package")
