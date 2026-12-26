@@ -4,7 +4,7 @@ Independent packages for a single OpenDRP installation. Each package owner maint
 
 **Source-available under the [Elastic License 2.0](LICENSE).** Askar Dyussekeyev licenses the original OpenDRP work in this revision. See [license scope and earlier releases](LICENSING.md) and [attribution](NOTICE). Earlier AGPL copies keep their terms. Provider access, data use and redistribution require separate authorization.
 
-The planned 0.2.0 packages are HIBP, URLhaus, OpenPhish and Ransomware.live. The new platform line does not support 0.1.x packages. The connector packages are still in preparation. The SDK lock matches the [official SDK 0.12.0 release](https://github.com/OpenDRP/opendrp/releases/tag/sdk-v0.12.0). CI rebuilds that kit from the same pinned platform commit.
+Version 0.2.0 is available for [HIBP](https://github.com/OpenDRP/opendrp-connectors/releases/tag/hibp-v0.2.0), [URLhaus](https://github.com/OpenDRP/opendrp-connectors/releases/tag/urlhaus-v0.2.0), [OpenPhish](https://github.com/OpenDRP/opendrp-connectors/releases/tag/openphish-v0.2.0) and [Ransomware.live](https://github.com/OpenDRP/opendrp-connectors/releases/tag/ransomware-live-v0.2.0). The new platform line does not support 0.1.x packages. Review and approve the new packages before enabling them. The SDK lock matches the [official SDK 0.12.0 release](https://github.com/OpenDRP/opendrp/releases/tag/sdk-v0.12.0). CI rebuilds that kit from the same pinned platform commit.
 
 See [Contributing](CONTRIBUTING.md) for feedback and local development.
 
